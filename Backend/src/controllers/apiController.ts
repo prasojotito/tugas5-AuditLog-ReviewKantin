@@ -93,13 +93,4 @@ export class ApiController {
       return data ? res.status(200).json({ status: 'success', data }) : res.status(404).json({ status: 'fail', message: 'Flag tidak ditemukan' });
     } catch (error) { return this.handleError(res, error); }
   };
-
-  getAuditLogs = async (_req: Request, res: Response) => {
-    try { return res.status(200).json({ status: 'success', data: await this.service.listAuditLogs() }); }
-    catch (error) { return this.handleError(res, error); }
-  };
-  createAuditLog = async (req: Request, res: Response) => {
-  try { return res.status(201).json({ status: 'success', data: await this.service.createAuditLog({ ...req.body, userId: req.user!.id }) }); }
-  catch (error) { return this.handleError(res, error); }
-};
 }
