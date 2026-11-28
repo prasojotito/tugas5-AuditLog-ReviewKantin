@@ -4,9 +4,10 @@ interface Props {
   meta: PaginationMeta;
   onPageChange: (page: number) => void;
   disabled?: boolean;
+  itemLabel?: string;
 }
 
-export function Pagination({ meta, onPageChange, disabled }: Props) {
+export function Pagination({ meta, onPageChange, disabled, itemLabel = 'warung' }: Props) {
   const totalPages = Math.max(1, Math.ceil(meta.total / meta.limit));
   if (totalPages <= 1) return null;
 
@@ -21,7 +22,7 @@ export function Pagination({ meta, onPageChange, disabled }: Props) {
         Sebelumnya
       </button>
       <span className="muted">
-        Halaman {meta.page} dari {totalPages} · {meta.total} warung
+        Halaman {meta.page} dari {totalPages} · {meta.total} {itemLabel}
       </span>
       <button
         type="button"

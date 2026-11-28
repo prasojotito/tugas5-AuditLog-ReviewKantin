@@ -9,6 +9,7 @@ import { ProfilePage } from './pages/ProfilePage';
 import { StallDetailPage } from './pages/StallDetailPage';
 import { StallCreatePage } from './pages/StallCreatePage';
 import { StallEditPage } from './pages/StallEditPage';
+import { AuditLogsPage } from './pages/AuditLogsPage';
 import { Footer } from './components/Footer';
 
 function App() {
@@ -44,6 +45,14 @@ function App() {
                 element={
                   <ProtectedRoute>
                     <ProfilePage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/audit-logs"
+                element={
+                  <ProtectedRoute roles={['admin']}>
+                    <AuditLogsPage />
                   </ProtectedRoute>
                 }
               />
