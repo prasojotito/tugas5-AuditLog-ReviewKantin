@@ -1,6 +1,6 @@
 import { and, avg, eq, count, sql } from 'drizzle-orm';
 import { getDb } from '../db/index.ts';
-import { auditLogs, flags, likes, menuItems, reviews, stalls, users } from '../db/schema.ts';
+import { flags, likes, menuItems, reviews, stalls, users } from '../db/schema.ts';
 
 const menuSelection = {
   id: menuItems.id,
@@ -164,23 +164,6 @@ export class ApiRepository {
   async updateFlagStatus(id: number, status: 'pending' | 'dismissed' | 'resolved') {
     const db = await getDb();
     const rows = await db.update(flags).set({ status }).where(eq(flags.id, id)).output();
-    return rows[0];
-  }
-
-  async listAuditLogs() {
-    const db = await getDb();
-    return db.select().from(auditLogs).orderBy(auditLogs.id);
-  }
-
-  async createAuditLog(input: {
-    userId: number;
-    action: string;
-    targetTable: string;
-    targetId: number;
-    metadata?: string | null;
-  }) {
-    const db = await getDb();
-    const rows = await db.insert(auditLogs).output().values(input);
     return rows[0];
   }
 
