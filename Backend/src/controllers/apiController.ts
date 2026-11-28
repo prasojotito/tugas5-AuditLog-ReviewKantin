@@ -1,6 +1,7 @@
 import type { Request, Response } from 'express';
 import { ApiService } from '../services/apiService.ts';
 import { AppError } from '../errors/AppError.ts';
+import { getRequestMeta } from '../utils/requestMeta.ts';
 
 const ERROR_MAP: Record<string, { status: number; message: string }> = {
   LIKE_ALREADY_EXISTS: { status: 409, message: 'Like sudah ada' },
@@ -41,18 +42,18 @@ export class ApiController {
     } catch (error) { return this.handleError(res, error); }
   };
   createMenuItem = async (req: Request, res: Response) => {
-    try { return res.status(201).json({ status: 'success', data: await this.service.createMenuItem(req.body) }); }
+    try { return res.status(201).json({ status: 'success', data: await this.service.createMenuItem(req.body, req.user!, getRequestMeta(req)) }); }
     catch (error) { return this.handleError(res, error); }
   };
   updateMenuItem = async (req: Request, res: Response) => {
     try {
-      const data = await this.service.updateMenuItem(Number(req.params.id), req.body);
+      const data = await this.service.updateMenuItem(Number(req.params.id), req.body, req.user!, getRequestMeta(req));
       return data ? res.status(200).json({ status: 'success', data }) : res.status(404).json({ status: 'fail', message: 'Menu tidak ditemukan' });
     } catch (error) { return this.handleError(res, error); }
   };
   deleteMenuItem = async (req: Request, res: Response) => {
     try {
-      const data = await this.service.deleteMenuItem(Number(req.params.id));
+      const data = await this.service.deleteMenuItem(Number(req.params.id), req.user!, getRequestMeta(req));
       return data ? res.status(200).json({ status: 'success', data }) : res.status(404).json({ status: 'fail', message: 'Menu tidak ditemukan' });
     } catch (error) { return this.handleError(res, error); }
   };
@@ -62,12 +63,12 @@ export class ApiController {
     catch (error) { return this.handleError(res, error); }
   };
   createReview = async (req: Request, res: Response) => {
-    try { return res.status(201).json({ status: 'success', data: await this.service.createReview(req.body) }); }
+    try { return res.status(201).json({ status: 'success', data: await this.service.createReview(req.body, req.user, getRequestMeta(req)) }); }
     catch (error) { return this.handleError(res, error); }
   };
   deleteReview = async (req: Request, res: Response) => {
     try {
-      const data = await this.service.deleteReview(Number(req.params.id));
+      const data = await this.service.deleteReview(Number(req.params.id), req.user!, getRequestMeta(req));
       return data ? res.status(200).json({ status: 'success', data }) : res.status(404).json({ status: 'fail', message: 'Review tidak ditemukan' });
     } catch (error) { return this.handleError(res, error); }
   };

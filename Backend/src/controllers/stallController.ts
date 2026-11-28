@@ -1,6 +1,7 @@
 import type { Request, Response } from 'express';
 import { StallService } from '../services/stallService.ts';
 import type { ListStallsQuery } from '../schemas/stall.schema.ts';
+import { getRequestMeta } from '../utils/requestMeta.ts';
 
 export class StallController {
   private stallService: StallService;
@@ -40,18 +41,31 @@ export class StallController {
 
   // ownerId selalu dari token, bukan dari request body.
   createStall = async (req: Request, res: Response): Promise<Response> => {
-    const stall = await this.stallService.createStall({ ...req.body, ownerId: req.user!.id });
+    const stall = await this.stallService.createStall(
+      { ...req.body, ownerId: req.user!.id },
+      req.user!,
+      getRequestMeta(req),
+    );
     return res.status(201).json({ status: 'success', data: stall });
   };
 
   // Pengecekan "owner hanya warung miliknya" dilakukan di service.
   updateStall = async (req: Request, res: Response): Promise<Response> => {
-    const stall = await this.stallService.updateStall(Number(req.params.id), req.body, req.user!);
+    const stall = await this.stallService.updateStall(
+      Number(req.params.id),
+      req.body,
+      req.user!,
+      getRequestMeta(req),
+    );
     return res.status(200).json({ status: 'success', data: stall });
   };
 
   deleteStall = async (req: Request, res: Response): Promise<Response> => {
-    const stall = await this.stallService.deleteStall(Number(req.params.id));
+    const stall = await this.stallService.deleteStall(
+      Number(req.params.id),
+      req.user!,
+      getRequestMeta(req),
+    );
     return res.status(200).json({ status: 'success', data: stall });
   };
 
@@ -59,8 +73,9 @@ export class StallController {
   createReview = async (req: Request, res: Response): Promise<Response> => {
     const review = await this.stallService.createReview(
       Number(req.params.id),
-      req.user!.id,
+      req.user!,
       req.body,
+      getRequestMeta(req),
     );
     return res.status(201).json({ status: 'success', data: review });
   };

@@ -1,5 +1,5 @@
 import { and, avg, eq, count, sql } from 'drizzle-orm';
-import { getDb } from '../db/index.ts';
+import { getDb, type DbExecutor } from '../db/index.ts';
 import { auditLogs, flags, likes, menuItems, reviews, stalls, users } from '../db/schema.ts';
 
 const menuSelection = {
@@ -58,30 +58,37 @@ export class ApiRepository {
       .innerJoin(stalls, eq(menuItems.stallId, stalls.id)).orderBy(menuItems.id);
   }
 
-  async getMenuItem(id: number) {
-    const db = await getDb();
+  async getMenuItem(id: number, executor?: DbExecutor) {
+    const db = executor ?? (await getDb());
     const rows = await db.select(menuSelection).from(menuItems)
       .innerJoin(stalls, eq(menuItems.stallId, stalls.id)).where(eq(menuItems.id, id));
     return rows[0];
   }
 
-  async createMenuItem(input: { stallId: number; name: string; price: number; isAvailable: boolean }) {
-    const db = await getDb();
+  async createMenuItem(
+    input: { stallId: number; name: string; price: number; isAvailable: boolean },
+    executor?: DbExecutor,
+  ) {
+    const db = executor ?? (await getDb());
     const rows = await db.insert(menuItems).output({ id: menuItems.id }).values(input);
-    return rows[0] ? this.getMenuItem(rows[0].id) : undefined;
+    return rows[0] ? this.getMenuItem(rows[0].id, db) : undefined;
   }
 
-  async updateMenuItem(id: number, input: Partial<{ stallId: number; name: string; price: number; isAvailable: boolean }>) {
-    const db = await getDb();
-    const existing = await this.getMenuItem(id);
+  async updateMenuItem(
+    id: number,
+    input: Partial<{ stallId: number; name: string; price: number; isAvailable: boolean }>,
+    executor?: DbExecutor,
+  ) {
+    const db = executor ?? (await getDb());
+    const existing = await this.getMenuItem(id, db);
     if (!existing) return undefined;
     await db.update(menuItems).set(input).where(eq(menuItems.id, id));
-    return this.getMenuItem(id);
+    return this.getMenuItem(id, db);
   }
 
-  async deleteMenuItem(id: number) {
-    const db = await getDb();
-    const existing = await this.getMenuItem(id);
+  async deleteMenuItem(id: number, executor?: DbExecutor) {
+    const db = executor ?? (await getDb());
+    const existing = await this.getMenuItem(id, db);
     if (!existing) return undefined;
     await db.delete(menuItems).where(eq(menuItems.id, id));
     return existing;
@@ -101,29 +108,32 @@ export class ApiRepository {
       .orderBy(reviews.id);
   }
 
-  async getReview(id: number) {
-    const db = await getDb();
+  async getReview(id: number, executor?: DbExecutor) {
+    const db = executor ?? (await getDb());
     const rows = await db.select(reviewSelection).from(reviews)
       .innerJoin(users, eq(reviews.userId, users.id)).where(eq(reviews.id, id));
     return rows[0];
   }
 
-  async createReview(input: { stallId: number; userId: number; rating: number; comment?: string | null }) {
-    const db = await getDb();
+  async createReview(
+    input: { stallId: number; userId: number; rating: number; comment?: string | null },
+    executor?: DbExecutor,
+  ) {
+    const db = executor ?? (await getDb());
     const rows = await db.insert(reviews).output({ id: reviews.id }).values({ ...input, likeCount: 0 });
     if (!rows[0]) return undefined;
-    await this.refreshStallRating(input.stallId);
-    return this.getReview(rows[0].id);
+    await this.refreshStallRating(input.stallId, db);
+    return this.getReview(rows[0].id, db);
   }
 
-  async deleteReview(id: number) {
-    const db = await getDb();
-    const existing = await this.getReview(id);
+  async deleteReview(id: number, executor?: DbExecutor) {
+    const db = executor ?? (await getDb());
+    const existing = await this.getReview(id, db);
     if (!existing) return undefined;
     await db.delete(likes).where(eq(likes.reviewId, id));
     await db.delete(flags).where(eq(flags.reviewId, id));
     await db.delete(reviews).where(eq(reviews.id, id));
-    await this.refreshStallRating(existing.stallId);
+    await this.refreshStallRating(existing.stallId, db);
     return existing;
   }
 
@@ -184,8 +194,8 @@ export class ApiRepository {
     return rows[0];
   }
 
-  private async refreshStallRating(stallId: number) {
-    const db = await getDb();
+  private async refreshStallRating(stallId: number, executor?: DbExecutor) {
+    const db = executor ?? (await getDb());
     const [summary] = await db.select({ average: avg(reviews.rating), total: count() })
       .from(reviews).where(eq(reviews.stallId, stallId));
     await db.update(stalls).set({
