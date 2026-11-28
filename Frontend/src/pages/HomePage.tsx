@@ -10,6 +10,13 @@ import type { Pagination as PaginationMeta, Stall } from '../types';
 
 const PAGE_SIZE = 8;
 
+interface StallsResult {
+  key: string;
+  stalls: Stall[];
+  meta: PaginationMeta | null;
+  error: ParsedError | null;
+}
+
 export function HomePage() {
   const location = useLocation();
   const flash = (location.state as { message?: string } | null)?.message;

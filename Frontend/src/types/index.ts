@@ -63,3 +63,27 @@ export interface ListResponse<T> {
   data: T[];
   meta: Pagination;
 }
+
+export interface AuditLog {
+  id: number;
+  userId: number;
+  userName: string;
+  userEmail: string;
+  action: string;
+  targetTable: string;
+  targetId: number;
+  metadata: Record<string, unknown> | null;
+  createdAt: string | null;
+}
+
+export interface AuditLogPagination {
+  page: number;
+  pageSize: number;
+  total: number;
+  totalPages: number;
+}
+
+export interface AuditLogListData {
+  items: AuditLog[];
+  pagination: AuditLogPagination;
+}

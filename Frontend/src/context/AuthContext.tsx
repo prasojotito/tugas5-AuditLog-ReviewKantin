@@ -15,7 +15,7 @@ interface AuthContextValue {
   user: User | null;
   loading: boolean;
   login: (payload: LoginPayload) => Promise<User>;
-  logout: () => void;
+  logout: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -48,10 +48,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return result.user;
   }, []);
 
-  // JWT bersifat stateless, jadi logout cukup menghapus token di sisi klien.
-  const logout = useCallback(() => {
-    tokenStorage.clear();
-    setUser(null);
+  // Catat audit LOGOUT di backend secara best-effort, lalu tetap bersihkan sesi di klien.
+  const logout = useCallback(async () => {
+    try {
+      await authApi.logout();
+    } catch {
+      // Abaikan kegagalan jaringan/server agar user tetap ter-logout di sisi klien.
+    } finally {
+      tokenStorage.clear();
+      setUser(null);
+    }
   }, []);
 
   const value = useMemo(
