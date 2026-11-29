@@ -1,5 +1,5 @@
 import { and, count, desc, eq, sql, type SQL } from 'drizzle-orm';
-import { getDb } from '../db/index.ts';
+import { getDb, type DbExecutor } from '../db/index.ts';
 import { auditLogs, users } from '../db/schema.ts';
 
 export interface ListAuditLogsParams {
@@ -60,14 +60,17 @@ const toAuditItem = (row: AuditRow) => ({
 });
 
 export class AuditRepository {
-  async create(input: {
-    userId: number;
-    action: string;
-    targetTable: string;
-    targetId: number;
-    metadata?: Record<string, unknown> | null;
-  }) {
-    const db = await getDb();
+  async create(
+    input: {
+      userId: number;
+      action: string;
+      targetTable: string;
+      targetId: number;
+      metadata?: Record<string, unknown> | null;
+    },
+    executor?: DbExecutor,
+  ) {
+    const db = executor ?? (await getDb());
     await db.insert(auditLogs).output().values({
       userId: input.userId,
       action: input.action,

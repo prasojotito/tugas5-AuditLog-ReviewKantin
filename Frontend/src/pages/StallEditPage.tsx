@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { stallsApi } from '../api/stalls';
 import { parseApiError, type ParsedError } from '../api/errors';
 import { StallForm } from '../components/StallForm';
+import { CulinaryLoader } from '../components/CulinaryLoader';
 import { toUpdatePayload, valuesFromStall, type StallFormValues } from '../utils/stallForm';
 import type { Stall } from '../types';
 
@@ -10,33 +11,39 @@ export function StallEditPage() {
   const { id } = useParams();
   const navigate = useNavigate();
 
-  const [stall, setStall] = useState<Stall | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [loadError, setLoadError] = useState<ParsedError | null>(null);
+  const [loadState, setLoadState] = useState<{
+    id: string;
+    stall: Stall | null;
+    error: ParsedError | null;
+  } | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<ParsedError | null>(null);
 
   useEffect(() => {
     let cancelled = false;
-    setLoading(true);
-    setLoadError(null);
+    const currentId = id ?? '';
 
     stallsApi
       .get(Number(id))
       .then((data) => {
-        if (!cancelled) setStall(data);
+        if (!cancelled) {
+          setLoadState({ id: currentId, stall: data, error: null });
+        }
       })
       .catch((err) => {
-        if (!cancelled) setLoadError(parseApiError(err));
-      })
-      .finally(() => {
-        if (!cancelled) setLoading(false);
+        if (!cancelled) {
+          setLoadState({ id: currentId, stall: null, error: parseApiError(err) });
+        }
       });
 
     return () => {
       cancelled = true;
     };
   }, [id]);
+
+  const loading = loadState?.id !== (id ?? '');
+  const stall = loading ? null : loadState.stall;
+  const loadError = loading ? null : loadState.error;
 
   const handleSubmit = async (values: StallFormValues) => {
     setSubmitting(true);
@@ -53,10 +60,10 @@ export function StallEditPage() {
 
   if (loading) {
     return (
-      <div className="state-box">
-        <div className="spinner" aria-hidden="true" />
-        <p className="muted">Memuat data warung...</p>
-      </div>
+      <CulinaryLoader
+        label="Memuat data warung..."
+        sublabel="Menyiapkan formulir penyuntingan warung"
+      />
     );
   }
 

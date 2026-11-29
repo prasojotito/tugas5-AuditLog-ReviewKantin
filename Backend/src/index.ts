@@ -39,6 +39,7 @@ app.use('/api/v1/stalls', stallRouter);
 app.use('/api/v1/auth', authRouter);
 app.use('/api/v1', apiRouter);
 app.use('/api/v1/audit-logs', auditRouter);
+app.use('/api/audit-logs', auditRouter);
 
 app.use(notFoundHandler);
 app.use(errorHandler);

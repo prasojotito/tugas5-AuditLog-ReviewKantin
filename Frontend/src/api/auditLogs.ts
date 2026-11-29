@@ -42,3 +42,4 @@ export const auditLogsApi = {
     return res.data.data;
   },
 };
+

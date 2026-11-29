@@ -19,6 +19,14 @@ export interface Stall {
   isPopular: boolean;
 }
 
+export interface MenuItem {
+  id: number;
+  stallId: number;
+  name: string;
+  price: number;
+  isAvailable: boolean;
+}
+
 export interface Review {
   id: number;
   stallId: number;
