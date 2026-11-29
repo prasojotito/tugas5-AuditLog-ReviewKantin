@@ -36,13 +36,6 @@ const doc = {
     FlagStatusInput: {
       $status: 'resolved',
     },
-    AuditLogInput: {
-      $userId: 1,
-      $action: 'UPDATE',
-      $targetTable: 'FLAGS',
-      $targetId: 1,
-      metadata: '{"status":"resolved"}',
-    },
     StallInput: {
       $name: 'Warung Baru',
       category: 'Nasi',

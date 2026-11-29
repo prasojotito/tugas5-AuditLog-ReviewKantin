@@ -76,19 +76,5 @@ apiRouter.put('/flags/:id', authenticate, authorize('admin'), (req, res) => {
   return controller.updateFlagStatus(req, res);
 });
 
-// ---------- Audit (admin) ----------
-apiRouter.get('/audit', authenticate, authorize('admin'), (req, res) => {
-  // #swagger.security = [{ "bearerAuth": [] }]
-  // #swagger.responses[401] = { description: 'Belum login atau token tidak valid' }
-  // #swagger.responses[403] = { description: 'Hanya admin' }
-  return controller.getAuditLogs(req, res);
-});
-apiRouter.post('/audit', authenticate, authorize('admin'), (req, res) => {
-  // #swagger.security = [{ "bearerAuth": [] }]
-  // #swagger.parameters['body'] = { in: 'body', required: true, schema: { $ref: '#/definitions/AuditLogInput' } }
-  // #swagger.responses[401] = { description: 'Belum login atau token tidak valid' }
-  // #swagger.responses[403] = { description: 'Hanya admin' }
-  return controller.createAuditLog(req, res);
-});
 
 export { apiRouter };

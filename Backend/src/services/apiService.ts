@@ -24,7 +24,6 @@ export class ApiService {
   getMenuItem(id: number) { return this.repository.getMenuItem(id); }
   listReviews() { return this.repository.listReviews(); }
   listFlags() { return this.repository.listFlags(); }
-  listAuditLogs() { return this.repository.listAuditLogs(); }
 
   async createUser(input: { name: string; email: string; passwordHash: string; role: 'admin' | 'owner' | 'customer' }) {
     if (!input.name || !input.email || !input.passwordHash || !['admin', 'owner', 'customer'].includes(input.role)) {
@@ -213,16 +212,4 @@ export class ApiService {
     return this.repository.updateFlagStatus(id, status);
   }
 
-  createAuditLog(input: {
-    userId: number;
-    action: string;
-    targetTable: string;
-    targetId: number;
-    metadata?: string | null;
-  }) {
-    if (!Number.isInteger(input.userId) || !input.action || !input.targetTable || !Number.isInteger(input.targetId)) {
-      throw new Error('INVALID_AUDIT_INPUT');
-    }
-    return this.repository.createAuditLog(input);
-  }
 }
