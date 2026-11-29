@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { motion } from 'motion/react';
 import { authApi } from '../api/auth';
 import { parseApiError, type ParsedError } from '../api/errors';
+import { CulinaryLoader } from '../components/CulinaryLoader';
 import type { User } from '../types';
 
 export function ProfilePage() {
@@ -20,11 +22,10 @@ export function ProfilePage() {
   if (loading) {
     return (
       <section className="profile-page" aria-label="Memuat profil">
-        <div className="profile-card profile-loading">
-          <div className="profile-avatar skeleton" />
-          <div className="skeleton line w70" />
-          <div className="skeleton line w40" />
-        </div>
+        <CulinaryLoader
+          label="Memuat profil akun Anda..."
+          sublabel="Menyiapkan informasi keanggotaan komunitas kuliner kampus"
+        />
       </section>
     );
   }
@@ -48,7 +49,13 @@ export function ProfilePage() {
   };
 
   return (
-    <section className="profile-page" aria-labelledby="profile-title">
+    <motion.section
+      className="profile-page"
+      aria-labelledby="profile-title"
+      initial={{ opacity: 0, y: 16 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+    >
       <div className="profile-heading">
         <span className="auth-eyebrow">Akun kamu</span>
         <h1 id="profile-title">Profil Saya</h1>
@@ -117,6 +124,6 @@ export function ProfilePage() {
           </div>
         </div>
       </article>
-    </section>
+    </motion.section>
   );
 }

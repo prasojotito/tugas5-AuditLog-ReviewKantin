@@ -1,5 +1,5 @@
 import { api } from './client';
-import type { ApiResponse, ListResponse, Pagination, Review, Stall } from '../types';
+import type { ApiResponse, ListResponse, MenuItem, Pagination, Review, Stall } from '../types';
 
 export interface StallQuery {
   search?: string;
@@ -23,6 +23,11 @@ export const stallsApi = {
 
   get: async (id: number): Promise<Stall> => {
     const res = await api.get<ApiResponse<Stall>>(`/stalls/${id}`);
+    return res.data.data;
+  },
+
+  menus: async (id: number): Promise<MenuItem[]> => {
+    const res = await api.get<ApiResponse<MenuItem[]>>(`/stalls/${id}/menus`);
     return res.data.data;
   },
 

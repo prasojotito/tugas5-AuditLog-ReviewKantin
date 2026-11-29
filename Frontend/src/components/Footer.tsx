@@ -2,8 +2,14 @@ export function Footer() {
   return (
     <footer className="footer">
       <div className="container footer-inner">
-        <span>© {new Date().getFullYear()} Review Kantin Kampus</span>
-        <span className="muted">Tugas 4 RSI · Frontend React &amp; Backend Express</span>
+        <div className="footer-brand">
+          <span aria-hidden="true">🍲</span>
+          <strong>Review Kantin Kampus</strong>
+          <span className="muted">· Direktori &amp; Ulasan Kuliner Mahasiswa</span>
+        </div>
+        <span className="muted">
+          © {new Date().getFullYear()} Tugas RSI · React 19 &amp; Express Audit Log
+        </span>
       </div>
     </footer>
   );

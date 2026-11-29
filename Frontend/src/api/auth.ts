@@ -32,4 +32,8 @@ export const authApi = {
     const res = await api.get<ApiResponse<User>>('/auth/me');
     return res.data.data;
   },
+
+  logout: async (): Promise<void> => {
+    await api.post('/auth/logout');
+  },
 };
